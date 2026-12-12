@@ -141,6 +141,9 @@ def cmd_sniper(args) -> int:
         if not args.dry_run:
             for it in ranked:
                 storage.save_item(it)
+    except x_sniper.XAuthError as e:
+        print(f"[x] abortado (sem retry): {e}")
+        return 1
     finally:
         storage.close()
     return 0

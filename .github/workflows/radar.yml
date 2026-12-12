@@ -11,7 +11,7 @@ permissions:
 
 # Evita duas execucoes simultaneas disputando o push do radar.db
 concurrency:
-  group: radar
+  group: delagexe-db
   cancel-in-progress: false
 
 jobs:

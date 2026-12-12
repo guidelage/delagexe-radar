@@ -11,6 +11,50 @@ from src.storage.db import Storage
 
 ACCOUNTS_DB = DATA_DIR / "twscrape_accounts.db"
 
+AUTH_WARNING = (
+    "⚠️ Sniper X: cookies da conta secundária expiraram ou foram bloqueados. "
+    "Atualize X_AUTH_TOKEN e X_CT0 nos Secrets."
+)
+_AUTH_MARKERS = (
+    "401", "403", "unauthorized", "forbidden", "could not authenticate", "authenticate",
+    "bad guest token", "account suspended", "locked", "no account", "noaccount",
+    "not logged in", "login required", "ct0",
+)
+
+
+class XAuthError(RuntimeError):
+    """Cookies expirados/bloqueados ou nenhuma conta ativa no pool do twscrape."""
+
+
+def _delay_range() -> tuple[float, float]:
+    def _f(name: str, default: float) -> float:
+        try:
+            return max(0.0, float(env(name, str(default))))
+        except ValueError:
+            return default
+    lo, hi = _f("X_DELAY_MIN", 1.5), _f("X_DELAY_MAX", 3.5)
+    return (lo, hi) if lo <= hi else (hi, lo)
+
+
+def _looks_like_auth_error(e: Exception) -> bool:
+    msg = f"{type(e).__name__} {e}".lower()
+    return any(m in msg for m in _AUTH_MARKERS)
+
+
+async def _has_active_account(api) -> bool:
+    try:
+        return any(getattr(a, "active", False) for a in await api.pool.get_all())
+    except Exception:  # noqa: BLE001 - na duvida, deixa seguir
+        return True
+
+
+def _notify_auth_failure() -> None:
+    try:
+        from src.delivery.telegram import send_message
+        send_message(AUTH_WARNING)
+    except Exception as e:  # noqa: BLE001
+        print(f"[x] nao consegui avisar no Telegram: {type(e).__name__}: {e}")
+
 
 async def _build_api():
     from twscrape import API
@@ -102,6 +146,11 @@ async def collect(
     tiers = tiers or [1]
     watch = load_yaml("watchlist.yaml")["tiers"]
     api = await _build_api()
+    delay_min, delay_max = _delay_range()
+    if not await _has_active_account(api):
+        print("[x] nenhuma conta ativa no pool do twscrape")
+        _notify_auth_failure()
+        raise XAuthError("nenhuma conta ativa no pool")
     own_storage = storage is None
     storage = storage or Storage()
     cutoff = datetime.now(timezone.utc) - timedelta(minutes=lookback_minutes)
@@ -130,7 +179,10 @@ async def collect(
                     print(f"[x] @{handle}: {count} tweets na janela")
                 except Exception as e:  # noqa: BLE001 - uma conta falhar nao derruba o ciclo
                     print(f"[x] @{handle} falhou: {type(e).__name__}: {e}")
-                await asyncio.sleep(random.uniform(1.5, 3.5))  # rate-limit seguro
+                    if _looks_like_auth_error(e) or not await _has_active_account(api):
+                        _notify_auth_failure()
+                        raise XAuthError(str(e)) from e
+                await asyncio.sleep(random.uniform(delay_min, delay_max))  # rate-limit seguro
     finally:
         if own_storage:
             storage.close()
