@@ -1,0 +1,68 @@
+github:
+  created_within_days: 14
+  min_stars: 40
+  per_query: 15
+  queries:
+    - name: ai-agents
+      q: "topic:ai-agents"
+    - name: mcp
+      q: "topic:mcp"
+    - name: mcp-keyword
+      q: "mcp server in:name,description"
+    - name: llm
+      q: "topic:llm"
+    - name: claude-code
+      q: "claude code in:name,description"
+    - name: ui-components
+      q: "topic:ui-components"
+    - name: design-system
+      q: "topic:design-system"
+    - name: shaders
+      q: "topic:shaders"
+    - name: webgl-threejs
+      q: "topic:webgl"
+
+huggingface:
+  daily_papers_limit: 20
+  trending_spaces_limit: 20
+  min_paper_upvotes: 10
+
+hackernews:
+  front_page_min_points: 80
+  show_hn_min_points: 15
+  lookback_hours: 24
+  hits_per_page: 60
+  keywords:
+    - ai
+    - llm
+    - agent
+    - agents
+    - mcp
+    - claude
+    - anthropic
+    - openai
+    - gpt
+    - gemini
+    - cursor
+    - copilot
+    - rag
+    - shader
+    - shaders
+    - webgl
+    - webgpu
+    - css
+    - ui
+    - ux
+    - design
+    - react
+    - typescript
+    - open source
+    - open-source
+
+rss:
+  max_age_days: 3
+  feeds:
+    - name: Codrops
+      url: https://tympanus.net/codrops/feed/
+    - name: Product Hunt
+      url: https://www.producthunt.com/feed

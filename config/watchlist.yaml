@@ -1,0 +1,75 @@
+tiers:
+  1:
+    name: Sniper
+    description: Fontes primarias de lancamento. Reagir em menos de 15 min.
+    interval_minutes: 5
+    handles:
+      - claudeai
+      - AnthropicAI
+      - DarioAmodei
+      - GeminiApp
+      - GoogleDeepMind
+      - demishassabis
+      - OfficialLoganK
+      - OpenAI
+      - sama
+      - vercel
+      - build
+      - huggingface
+      - xai
+      - mikeyk
+      - github
+      - theo
+      - t3dotcodes
+  2:
+    name: UI/UX & Design Engineering
+    interval_minutes: 30
+    handles:
+      - shadcn
+      - emilkowalski
+      - raunofreiberg
+      - rauchg
+      - karpathy
+      - simonw
+      - addyosmani
+      - pbakaus
+      - componest
+      - maxinspo
+      - noahelhadedy
+      - shaigexp
+      - lobanovskiy
+      - nizamdesign
+      - jaksen
+      - cy_burns
+      - resend
+      - infisical
+  3:
+    name: BR & Builders
+    interval_minutes: 60
+    handles:
+      - AkitaOnRails
+      - WillDobrev
+      - andersonbrdev
+      - userunelay
+      - jonasaraldi
+      - prdlab
+      - gusti
+      - reidophotoshops
+      - umbarbudin
+      - maykbrito
+      - luanzeraAI
+      - dougbotapp
+      - tadakirem
+      - oliviscusAI
+      - dfolloni
+      - gabrielbuzziv
+      - binhara
+  4:
+    name: Ferramentas & Open-Source
+    interval_minutes: 120
+    handles:
+      - the_osps
+      - xGoldTooth
+      - liambraus
+      - rackyapp
+      - alextalksai
