@@ -1,7 +1,8 @@
 """Validador pos-LLM: bloqueia cliches roboticos de IA/agencia/LinkedIn.
 
 Tom alvo: "hype didatico" de X.com. Liberado: ate 2 emojis funcionais (ex: 👇),
-1 palavra em CAIXA ALTA de enfase, listas curtas com "-" ou "•".
+1 palavra em CAIXA ALTA de enfase, listas curtas com "-", ">" ou "•".
+Trava anti-guru: sem "imprimir dinheiro", sem gritaria em CAIXA ALTA e sem palavrao.
 """
 from __future__ import annotations
 
@@ -38,6 +39,10 @@ _RULES: list[tuple[str, str]] = [
     (r"—|–", "travessao longo"),
     (r"\bn[aã]o [eé] (apenas |s[oó] )?[^.\n]{1,40}[,;]? (mas|e) (sim )?[eé]\b", "estrutura 'nao e X, e Y'"),
     (r"\bmais do que (apenas |s[oó] )?(uma?|o)\b", "estrutura 'mais do que'"),
+    # Trava anti-guru: hype de marketing digital e palavrao. O hype do @delagexe e didatico e de engenharia.
+    (r"imprim\w+ dinheiro|dinheiro (f[aá]cil|no piloto autom)|renda (extra|passiva)|ficar (rico|milion[aá]rio)"
+     r"|liberdade financeira|f[oó]rmula secreta|ningu[eé]m te conta", "hype de guru/marketing digital"),
+    (r"\b(caralh\w*|carai|vsf|vtnc|pqp|krl|porra|foda-se|puta que (o )?pariu|fdp)\b", "palavrão"),
 ]
 _COMPILED = [(re.compile(p, re.IGNORECASE), why) for p, why in _RULES]
 
@@ -82,6 +87,11 @@ def check(text: str, jogada: str | None = None, source: str | None = None) -> li
     caps = [w for w in _CAPS.findall(text) if w not in _ACRONYMS]
     if len(caps) > MAX_CAPS_WORDS:
         problems.append(f"CAIXA ALTA em {len(caps)} palavras ({', '.join(caps)}); use em no máximo 1")
+
+    # Gritaria: tweet (quase) todo em CAIXA ALTA
+    letters = [c for c in text if c.isalpha()]
+    if len(letters) >= 20 and sum(c.isupper() for c in letters) / len(letters) > 0.4:
+        problems.append("gritaria em CAIXA ALTA; o hype é didático, não grito")
 
     # Formatacao: nada de paredao de texto (reply curto fica isento)
     if limit > SHORT_MAX_CHARS:

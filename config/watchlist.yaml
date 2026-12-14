@@ -21,6 +21,12 @@ tiers:
       - github
       - theo
       - t3dotcodes
+      - thsottiaux
+      - trq212
+      - deepseek_ai
+      - ArtificialAnlys
+      - fal
+      - OpenBot_
   2:
     name: UI/UX & Design Engineering
     interval_minutes: 30
@@ -43,6 +49,12 @@ tiers:
       - cy_burns
       - resend
       - infisical
+      - micka_design
+      - liuyuxxd
+      - heyyashd
+      - xikhar
+      - froessell
+      - CommandCodeAI
   3:
     name: BR & Builders
     interval_minutes: 60
@@ -64,6 +76,13 @@ tiers:
       - dfolloni
       - gabrielbuzziv
       - binhara
+      - magdiel_rb
+      - FelipeBossolani
+      - quintanilha
+      - justanderson
+      - diogomoretti_
+      - lucas_montano
+      - brunobertolini
   4:
     name: Ferramentas & Open-Source
     interval_minutes: 120

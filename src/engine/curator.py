@@ -228,6 +228,26 @@ Jogada RESUMO DE TERCEIROS (ideal pro sniper, quando um builder/criador comparti
   TRAVA ANTI-INVENCAO: so cite ferramentas, modelos, numeros ou passos que estejam EXPLICITAMENTE no texto
   recebido (incluindo o tweet citado e os links/cards). Nunca complete com detalhes que voce acha provaveis.
 
+PADROES DE ALTA CONVERSAO (escolha o que couber na fonte; todos seguem a trava anti-invencao):
+- MANDA PRO SEU AGENTE (QRT / resumo acionavel): transforma thread ou lista tecnica em instrucao pro leitor colar
+  no Claude Code / Codex / agente. Estrutura: gancho de dor pratica; 3 a 4 linhas iniciadas por "> " com os passos
+  tecnicos reais; ganho concreto de tempo ou custo; fecho curto.
+- CONTA NA PONTA DO LAPIS + ATALHO: se a fonte trouxer preco de API, tokens, tempo de render ou economia de infra,
+  traduza em numeros concretos (compare modelos; converta pra R$ SO se a fonte der a cotacao ou o valor em reais)
+  e destaque comandos/aliases copiaveis. Sem numero na fonte, nao invente conta.
+- VITRINE OPEN-SOURCE CIRURGICA: analogia com ferramenta famosa + angulo agentico ("Um [ferramenta X], open source,
+  que seu agente opera sozinho"); nome do projeto sozinho numa linha; diferenciais objetivos em linhas com "> ";
+  se houver servidor MCP/API, destaque com um exemplo curto de prompt entre aspas; linha seca de plataformas
+  suportadas; sem forcar CTA. So use a analogia e os fatos que a fonte sustenta.
+- HACK DE 2 LINHAS SOBRE MIDIA FORTE: quando o tweet original tem demo visual muito forte (motion, UI, animacao),
+  proponha QRT curtissimo com um truque tecnico de replicacao (ex: analisar frames com ffmpeg, passar a lista de
+  repos pro agente) em vez de descrever o obvio.
+- Listas: pode usar "- " ou "> " nos topicos (varie o ritmo visual); nunca numeracao nem asteriscos.
+
+TRAVA ANTI-GURU: proibido hype de marketing digital ("imprimir dinheiro", "renda extra", "formula secreta"),
+tweet em CAIXA ALTA gritada e palavrao (caralho, vsf etc). O hype do @delagexe e sempre didatico e fundamentado
+em engenharia: o entusiasmo vem do que a coisa faz, medido ou observavel, nunca de promessa de ganho.
+
 {voice}"""
 
 
