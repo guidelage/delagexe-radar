@@ -3,6 +3,8 @@
 Tom alvo: "hype didatico" de X.com. Liberado: ate 2 emojis funcionais (ex: 👇),
 1 palavra em CAIXA ALTA de enfase, listas curtas com "-", ">" ou "•".
 Trava anti-guru: sem "imprimir dinheiro", sem gritaria em CAIXA ALTA e sem palavrao.
+Lista numerada continua proibida, exceto no padrao "kit bookmarkavel" (style=kit).
+Risada: no maximo uma ocorrencia curta de "kkk" por texto.
 """
 from __future__ import annotations
 
@@ -13,6 +15,11 @@ LONG_MAX_CHARS = 650  # QRT, POST ORIGINAL, DEMO VISUAL, VITRINE, RESUMO
 SHORT_FORMATS = {"SNIPER REPLY"}
 MAX_EMOJIS = 2
 MAX_CAPS_WORDS = 1
+MAX_LAUGHS = 1
+MAX_LAUGH_CHARS = 4  # "kkkk" no maximo; "kkkkk" ja e exagero
+
+# Unicos estilos que podem usar lista numerada ("1. nome: o que faz").
+NUMBERED_STYLES = ("kit", "bookmark")
 
 _RULES: list[tuple[str, str]] = [
     (r"\bmergulh\w+", "verbo 'mergulhar'"),
@@ -31,13 +38,12 @@ _RULES: list[tuple[str, str]] = [
     (r"o que (voc[eê]s?|vcs?) acha(m)?\??\s*$", "engagement bait"),
     (r"(siga|segue|me siga) para mais", "engagement bait"),
     (r"\bthread\b|🧵", "thread bait"),
-    # Listas curtas com "-" ou "•" sao permitidas; numeradas e "*" nao
-    (r"(?m)^\s*(\d+[\).]|\*)\s", "lista numerada/markdown de IA"),
     (r"\*\*|__", "negrito robótico"),
     (r"#\w+", "hashtag"),
     (r"[🚀🤖✨💡🔥🧠⚡🎯💥🙌🎉🤯]", "emoji de IA"),
     (r"—|–", "travessao longo"),
     (r"\bn[aã]o [eé] (apenas |s[oó] )?[^.\n]{1,40}[,;]? (mas|e) (sim )?[eé]\b", "estrutura 'nao e X, e Y'"),
+    (r"\bn[aã]o [eé] (apenas |s[oó] )?[^.\n]{1,40}[,;]\s*(é|eh)\b", "estrutura 'nao e X, e Y'"),
     (r"\bmais do que (apenas |s[oó] )?(uma?|o)\b", "estrutura 'mais do que'"),
     # Trava anti-guru: hype de marketing digital e palavrao. O hype do @delagexe e didatico e de engenharia.
     (r"imprim\w+ dinheiro|dinheiro (f[aá]cil|no piloto autom)|renda (extra|passiva)|ficar (rico|milion[aá]rio)"
@@ -49,6 +55,14 @@ _COMPILED = [(re.compile(p, re.IGNORECASE), why) for p, why in _RULES]
 _EMOJI = re.compile("[\U0001F300-\U0001FAFF☀-➿]")
 _CAPS = re.compile(r"\b[A-ZÁÀÂÃÉÊÍÓÔÕÚÇ]{4,}\b")
 _ACRONYMS = {"HTML", "JSON", "YAML", "REST", "WEBGL", "WEBGPU", "NVIDIA", "OPENAI", "NODE", "DENO", "LLMS"}
+
+# Listas curtas com "-" ou "> " sao sempre permitidas. Asterisco nunca.
+# Numeracao ("1. nome: o que faz") so passa no estilo "kit".
+_ASTERISK_BULLET = re.compile(r"(?m)^\s*\*\s")
+_NUMBERED_LIST = re.compile(r"(?m)^\s*\d+[\).]\s")
+
+# Risada: no maximo uma ocorrencia e curta ("kkk"/"kkkk"); "kkkkk" ja e exagero.
+_LAUGH = re.compile(r"\bk{3,}\b", re.IGNORECASE)
 
 
 # Mencao a "link no primeiro comentario/reply" (proibida em tweets do X; opcional nas fontes externas)
@@ -63,7 +77,14 @@ def max_chars_for(jogada: str | None) -> int:
     return SHORT_MAX_CHARS if jogada in SHORT_FORMATS else LONG_MAX_CHARS
 
 
-def check(text: str, jogada: str | None = None, source: str | None = None) -> list[str]:
+def allows_numbering(style: str | None) -> bool:
+    """So o padrao "kit bookmarkavel" pode numerar a lista."""
+    s = (style or "").lower()
+    return any(tok in s for tok in NUMBERED_STYLES)
+
+
+def check(text: str, jogada: str | None = None, source: str | None = None,
+          style: str | None = None) -> list[str]:
     """Retorna lista de violacoes (vazia = texto aprovado).
 
     Nenhum texto e reprovado por NAO ter "link no primeiro comentario"; so se ele aparecer em tweets do X.
@@ -79,6 +100,19 @@ def check(text: str, jogada: str | None = None, source: str | None = None) -> li
         m = pattern.search(text)
         if m:
             problems.append(f"{why}: '{m.group(0).strip()}'")
+
+    if not allows_numbering(style):
+        m = _NUMBERED_LIST.search(text)
+        if m:
+            problems.append(f"lista numerada/markdown de IA: '{m.group(0).strip()}'")
+
+    m = _ASTERISK_BULLET.search(text)
+    if m:
+        problems.append(f"lista com asterisco: '{m.group(0).strip()}'")
+
+    laughs = _LAUGH.findall(text)
+    if len(laughs) > MAX_LAUGHS or (laughs and len(laughs[0]) > MAX_LAUGH_CHARS):
+        problems.append(f"risada repetida ou longa: '{max(laughs, key=len)}'; use no máximo um 'kkk' curto")
 
     emojis = _EMOJI.findall(text)
     if len(emojis) > MAX_EMOJIS:

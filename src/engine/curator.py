@@ -18,7 +18,7 @@ T = TypeVar("T", bound=BaseModel)
 
 # --- schemas -----------------------------------------------------------------------
 class Angle(BaseModel):
-    style: str = Field(description="reacao, teste, opiniao, pergunta ou recorte")
+    style: str = Field(description="reacao, teste, opiniao, pergunta, recorte, kit, quebra ou qrt-carreira")
     text: str = Field(description="Post pronto em PT-BR, sem hashtags, com frases curtas separadas por \\n\\n. "
                                   "Até 280 caracteres em SNIPER REPLY; até 650 nas demais jogadas")
 
@@ -228,21 +228,25 @@ Jogada RESUMO DE TERCEIROS (ideal pro sniper, quando um builder/criador comparti
   TRAVA ANTI-INVENCAO: so cite ferramentas, modelos, numeros ou passos que estejam EXPLICITAMENTE no texto
   recebido (incluindo o tweet citado e os links/cards). Nunca complete com detalhes que voce acha provaveis.
 
-PADROES DE ALTA CONVERSAO (escolha o que couber na fonte; todos seguem a trava anti-invencao):
-- MANDA PRO SEU AGENTE (QRT / resumo acionavel): transforma thread ou lista tecnica em instrucao pro leitor colar
-  no Claude Code / Codex / agente. Estrutura: gancho de dor pratica; 3 a 4 linhas iniciadas por "> " com os passos
-  tecnicos reais; ganho concreto de tempo ou custo; fecho curto.
-- CONTA NA PONTA DO LAPIS + ATALHO: se a fonte trouxer preco de API, tokens, tempo de render ou economia de infra,
-  traduza em numeros concretos (compare modelos; converta pra R$ SO se a fonte der a cotacao ou o valor em reais)
-  e destaque comandos/aliases copiaveis. Sem numero na fonte, nao invente conta.
-- VITRINE OPEN-SOURCE CIRURGICA: analogia com ferramenta famosa + angulo agentico ("Um [ferramenta X], open source,
-  que seu agente opera sozinho"); nome do projeto sozinho numa linha; diferenciais objetivos em linhas com "> ";
-  se houver servidor MCP/API, destaque com um exemplo curto de prompt entre aspas; linha seca de plataformas
-  suportadas; sem forcar CTA. So use a analogia e os fatos que a fonte sustenta.
-- HACK DE 2 LINHAS SOBRE MIDIA FORTE: quando o tweet original tem demo visual muito forte (motion, UI, animacao),
-  proponha QRT curtissimo com um truque tecnico de replicacao (ex: analisar frames com ffmpeg, passar a lista de
-  repos pro agente) em vez de descrever o obvio.
-- Listas: pode usar "- " ou "> " nos topicos (varie o ritmo visual); nunca numeracao nem asteriscos.
+PADROES DE ALTA CONVERSAO: as estruturas completas estao no voice DNA anexado, nos itens 1 a 7. Escolha o
+estilo pelo criterio da fonte, preencha `style` com o identificador e siga a estrutura correspondente.
+Nenhum exemplo do voice DNA e fato: os numeros e nomes vem sempre da fonte (trava anti-invencao).
+ROTEAMENTO DE ESTILO:
+- kit: a fonte agrupa VARIOS recursos que se completam (bibliotecas, diretorios de UI/shaders/MCP, ferramentas
+  de etapas diferentes do mesmo fluxo). Abertura curta de mudanca de patamar, lista NUMERADA "1. nome: o que faz"
+  (3 a 6 itens, 1 frase objetiva por item) e fecho direto pedindo pra salvar antes do proximo projeto.
+  E o unico estilo que pode numerar.
+- quebra: lancamento grande de lab (OpenAI, Anthropic, Google, DeepSeek) que compete direto com ferramenta que ja
+  existe. Contraste arquitetural em 1 linha ("X faz A. Y faz B."), 3 a 5 casos de uso do dia a dia com "> ",
+  objecao obvia do leitor entre aspas ("Ah, mas o [concorrente] ja faz isso") e 1 linha de resposta direta com
+  ironia leve (sem "kkkkk", sem "MATOU"), fecho pe no chao com as limitacoes reais da fonte (preco/plano, so
+  macOS, sem Windows ainda, beta fechado). Sem ressalva real na fonte, nao use este padrao.
+- qrt-carreira: certificacao oficial, curso gratuito, playbook ou material aberto de lab/empresa de IA.
+  QRT de 2 a 3 linhas ligando o recurso a uma tese defensavel de mercado/carreira em Engenharia de IA.
+  Sem alarmismo ("profissao em extincao") e sem tom de coach.
+- reacao, teste, opiniao, pergunta, recorte: estilos gerais, quando nenhum dos tres acima couber melhor.
+- Listas: "- " ou "> " nos topicos, exceto no kit (numerado). Nunca asteriscos.
+- Risada: no maximo um "kkk" curto no post inteiro; nunca "kkkkk" repetido.
 
 TRAVA ANTI-GURU: proibido hype de marketing digital ("imprimir dinheiro", "renda extra", "formula secreta"),
 tweet em CAIXA ALTA gritada e palavrao (caralho, vsf etc). O hype do @delagexe e sempre didatico e fundamentado
@@ -270,7 +274,7 @@ def curate(item: Item, client: LLMClient | None = None, max_attempts: int = 3) -
         curation = client.generate(system, prompt, Curation)
         if not curation.worth_posting:
             return curation
-        bad = {i: v for i, a in enumerate(curation.angles) if (v := anti_slop.check(a.text, curation.jogada, item.source))}
+        bad = {i: v for i, a in enumerate(curation.angles) if (v := anti_slop.check(a.text, curation.jogada, item.source, a.style))}
         if not bad:
             return curation
         print(f"[anti-slop] tentativa {attempt}/{max_attempts}: {sum(len(v) for v in bad.values())} violacoes")
@@ -278,7 +282,7 @@ def curate(item: Item, client: LLMClient | None = None, max_attempts: int = 3) -
         prompt = f"{_describe(item)}\n\nSua resposta anterior foi REPROVADA pelo validador:\n{feedback}\nReescreva corrigindo isso."
 
     assert curation is not None
-    curation.angles = [a for a in curation.angles if not anti_slop.check(a.text, curation.jogada, item.source)]
+    curation.angles = [a for a in curation.angles if not anti_slop.check(a.text, curation.jogada, item.source, a.style)]
     return curation if curation.angles else None
 
 
@@ -309,7 +313,7 @@ def curate_batch(
     for attempt in range(1, max_attempts + 1):
         batch = client.generate(system, prompt, BatchCuration)
         result = [p for p in batch.picks if 0 <= p.candidate_id < len(candidates)][:top_n]
-        bad = {p.candidate_id: {i: v for i, a in enumerate(p.angles) if (v := anti_slop.check(a.text, p.jogada, candidates[p.candidate_id].source))}
+        bad = {p.candidate_id: {i: v for i, a in enumerate(p.angles) if (v := anti_slop.check(a.text, p.jogada, candidates[p.candidate_id].source, a.style))}
                for p in result}
         bad = {cid: angles for cid, angles in bad.items() if angles}
         if not bad:
@@ -323,7 +327,7 @@ def curate_batch(
     else:
         # Esgotou tentativas: descarta so os angulos reprovados
         for p in result:
-            p.angles = [a for a in p.angles if not anti_slop.check(a.text, p.jogada, candidates[p.candidate_id].source)]
+            p.angles = [a for a in p.angles if not anti_slop.check(a.text, p.jogada, candidates[p.candidate_id].source, a.style)]
         result = [p for p in result if p.angles]
 
     seen: set[int] = set()

@@ -21,6 +21,7 @@ Dev / design engineer que constrói coisas e conta o que viu. Tom de quem está 
 - Fechamentos de coach: "E você, o que acha?", "Siga para mais", "Em resumo".
 - Thread emoji, hashtags, listas de emoji (foguete, raio, cérebro) e travessão longo.
 - Estrutura "Não é X, é Y".
+- Risada em série: no máximo um "kkk" (ou "kkkk") curto no post inteiro. Nada de "kkkkk" repetido.
 
 ## Cadência (exemplos de ritmo, não copiar literalmente)
 - "Saiu o MCP server do Figma. Testei em 10 min: lê a seleção e devolve os tokens de cor certinho. Layout ainda erra o auto-layout."
@@ -120,6 +121,52 @@ em vez de descrever o óbvio.
     Dá pra replicar isso: extrai os frames com ffmpeg e passa pro agente descrever easing e timing.
 
     ffmpeg -i demo.mp4 -vf fps=10 frames/%03d.png
+
+### 5. Kit bookmarkável (lista curada de ferramentas/repos)
+Use quando a pauta agrupa vários recursos que se completam: bibliotecas, diretórios de UI/shaders/MCP,
+ferramentas que cobrem etapas diferentes do mesmo fluxo. Se é um recurso só, não é kit.
+Abertura curta de mudança de patamar, lista numerada, fecho direto pedindo pra salvar.
+
+    Esse kit cobre o front inteiro sem você assinar nada.
+
+    1. nome-do-projeto: resolve o componente e já entrega o tema.
+    2. outro-projeto: exporta o shader pronto pro WebGL.
+    3. terceiro-projeto: faz o preview do motion sem abrir o Figma.
+
+    Salva antes do próximo projeto. Um deles te poupa reescrever o que já existe.
+
+Regras: 3 a 6 itens, 1 frase objetiva por item, abertura sem emoji exagerado, nada de "top 10".
+Numeração ("1.", "2.") só existe neste padrão: o validador libera a numeração quando o estilo é kit.
+
+### 6. Quebra de lançamento (objeção + ressalva)
+Use em lançamento grande de lab (OpenAI, Anthropic, Google, DeepSeek) que compete direto com uma ferramenta que já existe.
+Estrutura: contraste arquitetural em 1 linha, 3 a 5 casos de uso do dia a dia, quebra da objeção óbvia, fecho pé no chão.
+
+    O Cursor edita um arquivo. O agent novo do [lab] edita o repositório.
+
+    > migra o projeto inteiro pro router novo
+    > roda os testes e corrige o que quebrou
+    > abre o PR com o diff separado por feature
+
+    "Ah, mas o Cursor já faz isso."
+    Faz uma tarefa por vez, com você olhando. Esse segura a fila sozinho.
+
+    Ressalva da fonte: só macOS por enquanto, plano Pro e beta fechado pra time.
+
+Regras: ironia leve, sem "kkkkk" e sem "MATOU". A ressalva sai sempre da fonte (preço/plano, plataforma, beta),
+nunca inventada. Sem ressalva real na fonte, não use este padrão.
+(Exemplo de ritmo: preço, plataforma e números vêm da fonte, nunca deste exemplo.)
+
+### 7. QRT de carreira + recurso gratuito
+Use em certificação oficial, curso gratuito, playbook ou material aberto lançado por lab/empresa de IA.
+QRT curtíssimo (2 a 3 linhas): o recurso + uma tese clara e defensável de mercado/carreira em Engenharia de IA.
+
+    A [empresa] abriu o curso de MCP de graça, com certificado.
+
+    Quem sabe montar servidor MCP resolve integração que hoje vira ticket de duas semanas. Aula 3 mostra o porquê.
+
+Regras: tese defensável, não profecia. Proibido "profissão em extinção", "quem não aprender vai ficar pra trás"
+e qualquer tom de coach.
 
 ### Trava anti-guru
 - Proibido: "imprimir dinheiro", "renda extra", "fórmula secreta" e afins de marketing digital.
