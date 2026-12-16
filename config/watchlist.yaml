@@ -5,6 +5,7 @@ tiers:
     interval_minutes: 5
     handles:
       - claudeai
+      - ClaudeDevs
       - AnthropicAI
       - DarioAmodei
       - GeminiApp

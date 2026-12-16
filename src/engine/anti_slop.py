@@ -36,7 +36,7 @@ _RULES: list[tuple[str, str]] = [
     (r"\bvale (a pena )?ressaltar", "enchimento"),
     (r"\b(next level|jornada|ecossistema robusto|cen[aá]rio atual|panorama)\b", "cliche"),
     (r"o que (voc[eê]s?|vcs?) acha(m)?\??\s*$", "engagement bait"),
-    (r"(siga|segue|me siga) para mais", "engagement bait"),
+    (r"\b(?:me\s+)?(?:siga|segue)\s+(?:para|pra)\s+mais\b", "CTA genérico de perfil agregador"),
     (r"\bthread\b|🧵", "thread bait"),
     (r"\*\*|__", "negrito robótico"),
     (r"#\w+", "hashtag"),
